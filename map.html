@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Map | IBEIS Edge AI Safety</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map {
+            height: 100%;
+            width: 100%;
+            background: #0d1117;
+        }
+        .leaflet-container {
+            background: #0d1117 !important;
+        }
+        .custom-marker {
+            background: none;
+            border: none;
+        }
+        .marker-pulse {
+            width: 20px;
+            height: 20px;
+            background: #00f2ff;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 0 15px #00f2ff;
+            animation: pulse 2s infinite;
+        }
+        .marker-pulse.warning {
+            background: #f97316;
+            box-shadow: 0 0 15px #f97316;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-deep">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tighter neon-text">IBEIS</h1>
+            <p class="text-[10px] text-dim uppercase tracking-[0.2em] mono">Edge Intelligence</p>
+        </div>
+        <nav class="mt-6">
+            <a href="dashboard.html" class="nav-link">
+                <i class="ri-dashboard-3-line"></i>
+                <span class="nav-text">Command Center</span>
+            </a>
+            <a href="sensors.html" class="nav-link">
+                <i class="ri-radar-line"></i>
+                <span class="nav-text">Sensor Matrix</span>
+            </a>
+            <a href="alerts.html" class="nav-link">
+                <i class="ri-alert-line"></i>
+                <span class="nav-text">Alert Console</span>
+            </a>
+            <a href="analytics.html" class="nav-link">
+                <i class="ri-bar-chart-grouped-line"></i>
+                <span class="nav-text">Trend Analytics</span>
+            </a>
+            <a href="map.html" class="nav-link active">
+                <i class="ri-map-pin-5-line"></i>
+                <span class="nav-text">Site Map</span>
+            </a>
+            <a href="ai-camera.html" class="nav-link">
+                <i class="ri-camera-lens-line"></i>
+                <span class="nav-text">AI Vision</span>
+            </a>
+            <a href="nodes.html" class="nav-link">
+                <i class="ri-cpu-line"></i>
+                <span class="nav-text">Node Manager</span>
+            </a>
+            <div class="mt-auto pt-10">
+                <a href="profile.html" class="nav-link">
+                    <i class="ri-settings-4-line"></i>
+                    <span class="nav-text">Profile & Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content flex flex-col h-screen p-0">
+        <header class="p-8 pb-4 flex justify-between items-center bg-deep/80 backdrop-blur-md border-b border-white/5 z-[1000]">
+            <div>
+                <h2 class="text-2xl font-bold text-white tracking-tight">Live GPS Site Map</h2>
+                <p class="text-dim text-sm">SPIT Bhavan, Mumbai | Active Node Tracking</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="relative flex items-center">
+                    <i class="ri-search-line absolute left-3 text-dim text-xs"></i>
+                    <input type="text" id="node-search" placeholder="Search Node ID..." class="bg-white/5 border border-white/10 rounded-lg pl-8 pr-4 py-2 text-xs text-white mono focus:outline-none focus:border-[#00f2ff] w-48">
+                </div>
+                <div class="flex gap-1 glass-card p-1">
+                    <button onclick="setMapLayer('dark')" class="px-3 py-1 text-[10px] mono text-white hover:bg-white/10 rounded">DARK</button>
+                    <button onclick="setMapLayer('satellite')" class="px-3 py-1 text-[10px] mono text-dim hover:text-white hover:bg-white/10 rounded">SATELLITE</button>
+                </div>
+                <button onclick="IBEIS.forceSync()" class="px-4 py-2 glass-card text-[10px] mono text-[#00f2ff] hover:bg-white/5">FORCE_SYNC</button>
+            </div>
+        </header>
+
+        <div class="flex-1 relative">
+            <div id="map"></div>
+            
+            <!-- Floating Node Detail Panel -->
+            <div id="node-info-panel" class="absolute top-8 left-8 w-64 glass-card p-4 translate-x-[-150%] transition-transform duration-500 z-[1001]">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h4 id="panel-node-id" class="text-white font-bold">NODE_01</h4>
+                        <p class="text-dim text-[10px] mono">LAT/LNG TRACKING ACTIVE</p>
+                    </div>
+                    <button onclick="hideNodeDetails()" class="text-dim hover:text-white"><i class="ri-close-line"></i></button>
+                </div>
+                <div class="space-y-3" id="panel-stats">
+                    <!-- Dynamic Stats -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        let map;
+        const markers = {};
+        const layers = {
+            dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }),
+            satellite: L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20 })
+        };
+
+        function initMap() {
+            map = L.map('map', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([19.1232, 72.8361], 18);
+
+            layers.dark.addTo(map);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            // Search logic
+            document.getElementById('node-search').addEventListener('input', (e) => {
+                const query = e.target.value.toUpperCase();
+                Object.keys(markers).forEach(id => {
+                    if (id.includes(query)) {
+                        map.setView(markers[id].getLatLng(), 19);
+                        showNodeDetails({id, ...markers[id].options.nodeData});
+                    }
+                });
+            });
+        }
+
+        window.setMapLayer = function(type) {
+            Object.values(layers).forEach(l => map.removeLayer(l));
+            layers[type].addTo(map);
+            
+            // UI update
+            const buttons = document.querySelectorAll('.header-btn');
+            // ... logic for buttons if needed
+        };
+
+        function updateMarkers(nodes) {
+            nodes.forEach(node => {
+                if (!node.lat || !node.lng) return;
+
+                const icon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div class="marker-pulse ${node.status === 'warning' ? 'warning' : ''}"></div>`,
+                    iconSize: [20, 20]
+                });
+
+                if (markers[node.id]) {
+                    markers[node.id].setLatLng([node.lat, node.lng]);
+                    markers[node.id].options.nodeData = node;
+                } else {
+                    markers[node.id] = L.marker([node.lat, node.lng], { icon, nodeData: node })
+                        .addTo(map)
+                        .on('click', () => showNodeDetails(node));
+                    
+                    // Add Tooltip
+                    markers[node.id].bindTooltip(node.id, { 
+                        permanent: false, 
+                        direction: 'top',
+                        className: 'mono text-[10px] bg-black/80 border-none text-white px-2 py-1'
+                    });
+                }
+            });
+        }
+
+        function showNodeDetails(node) {
+            const panel = document.getElementById('node-info-panel');
+            const stats = document.getElementById('panel-stats');
+            document.getElementById('panel-node-id').textContent = node.id;
+            
+            stats.innerHTML = `
+                <div class="flex justify-between text-xs">
+                    <span class="text-dim">Status</span>
+                    <span class="${node.status === 'online' ? 'text-green-400' : 'text-orange-400'} font-bold uppercase">${node.status}</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-dim">Thermal</span>
+                    <span class="text-white mono">${node.temp}°C</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-dim">Coordinates</span>
+                    <span class="text-white mono">${node.lat.toFixed(5)}, ${node.lng.toFixed(5)}</span>
+                </div>
+                <div class="pt-2 border-t border-white/5 mt-2">
+                    <p class="text-[8px] text-dim mono uppercase mb-1">Hardware ID</p>
+                    <p class="text-[10px] text-white mono">${node.model || 'ESP32-WROOM'}</p>
+                </div>
+                <a href="sensors.html" class="block w-full text-center mt-4 py-2 bg-[#00f2ff]/10 text-[#00f2ff] rounded text-[10px] font-bold uppercase tracking-widest hover:bg-[#00f2ff]/20">Go to Matrix</a>
+            `;
+            
+            panel.style.transform = 'translateX(0)';
+            map.panTo([node.lat, node.lng]);
+        }
+
+        window.hideNodeDetails = function() {
+            const panel = document.getElementById('node-info-panel');
+            panel.style.transform = 'translateX(-150%)';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            window.addEventListener('nodesUpdated', (e) => {
+                updateMarkers(e.detail);
+            });
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>

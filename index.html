@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | IBEIS Edge AI Safety</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Tailwind for layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .login-bg {
+            background: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=2070') center/cover;
+            filter: brightness(0.3) saturate(0.5);
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0, 242, 255, 0) 0%, rgba(0, 242, 255, 0.05) 50%, rgba(0, 242, 255, 0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% {
+                bottom: 100%;
+            }
+
+            100% {
+                bottom: -100px;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4 overflow-hidden">
+    <div class="login-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="glass-card w-full max-max-w-md p-8 animate-fade relative overflow-hidden">
+        <div
+            class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#00f2ff] to-transparent opacity-50">
+        </div>
+
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold tracking-tighter neon-text mb-2">IBEIS</h1>
+            <p class="text-dim text-sm tracking-widest uppercase">Edge Intelligent System</p>
+        </div>
+
+        <form id="login-form" class="space-y-6">
+            <div>
+                <label class="block text-xs uppercase tracking-widest text-dim mb-2 mono">Operator ID</label>
+                <div class="relative">
+                    <i class="ri-user-line absolute left-3 top-1/2 -translate-y-1/2 text-dim"></i>
+                    <input type="text" id="email" required
+                        class="w-full bg-black/40 border border-white/10 rounded-lg py-3 pl-10 pr-4 text-white focus:outline-none focus:border-[#00f2ff] transition-all"
+                        placeholder="ADMIN_CONSOLE">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs uppercase tracking-widest text-dim mb-2 mono">Security Access Key</label>
+                <div class="relative">
+                    <i class="ri-lock-line absolute left-3 top-1/2 -translate-y-1/2 text-dim"></i>
+                    <input type="password" id="password" required
+                        class="w-full bg-black/40 border border-white/10 rounded-lg py-3 pl-10 pr-4 text-white focus:outline-none focus:border-[#00f2ff] transition-all"
+                        placeholder="••••••••">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs mb-4">
+                <label class="flex items-center gap-2 cursor-pointer text-dim hover:text-white transition-colors">
+                    <input type="checkbox" class="accent-[#00f2ff]">
+                    <span>Remember Terminal</span>
+                </label>
+                <a href="#" class="text-[#00f2ff] hover:underline">Forgot Key?</a>
+            </div>
+
+            <button type="submit" class="glow-btn w-full py-4 text-sm tracking-widest">
+                Initialize System
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center opacity-40">
+            <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                <span class="text-[10px] mono">LINK_ESTABLISHED</span>
+            </div>
+            <span class="text-[10px] mono">VER_4.2.0_STABLE</span>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = e.target.querySelector('button');
+            const originalText = btn.textContent;
+
+            btn.textContent = 'AUTHORIZING...';
+            btn.disabled = true;
+
+            const success = await IBEIS.login(email, password);
+
+            if (!success) {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

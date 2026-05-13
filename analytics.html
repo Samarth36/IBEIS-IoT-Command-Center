@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | IBEIS Edge AI Safety</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="bg-deep">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tighter neon-text">IBEIS</h1>
+            <p class="text-[10px] text-dim uppercase tracking-[0.2em] mono">Edge Intelligence</p>
+        </div>
+        <nav class="mt-6">
+            <a href="dashboard.html" class="nav-link">
+                <i class="ri-dashboard-3-line"></i>
+                <span class="nav-text">Command Center</span>
+            </a>
+            <a href="sensors.html" class="nav-link">
+                <i class="ri-radar-line"></i>
+                <span class="nav-text">Sensor Matrix</span>
+            </a>
+            <a href="alerts.html" class="nav-link">
+                <i class="ri-alert-line"></i>
+                <span class="nav-text">Alert Console</span>
+            </a>
+            <a href="analytics.html" class="nav-link active">
+                <i class="ri-bar-chart-grouped-line"></i>
+                <span class="nav-text">Trend Analytics</span>
+            </a>
+            <a href="map.html" class="nav-link">
+                <i class="ri-map-pin-5-line"></i>
+                <span class="nav-text">Site Map</span>
+            </a>
+            <a href="ai-camera.html" class="nav-link">
+                <i class="ri-camera-lens-line"></i>
+                <span class="nav-text">AI Vision</span>
+            </a>
+            <a href="nodes.html" class="nav-link">
+                <i class="ri-cpu-line"></i>
+                <span class="nav-text">Node Manager</span>
+            </a>
+            <div class="mt-auto pt-10">
+                <a href="profile.html" class="nav-link">
+                    <i class="ri-settings-4-line"></i>
+                    <span class="nav-text">Profile & Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white tracking-tight">Trend Analytics</h2>
+                <p class="text-dim text-sm">Long-term Health & Performance Visualization</p>
+            </div>
+            <div class="flex gap-4">
+                <select class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-xs text-white mono focus:outline-none focus:border-[#00f2ff]">
+                    <option>PAST 24 HOURS</option>
+                    <option>PAST 7 DAYS</option>
+                    <option>PAST 30 DAYS</option>
+                </select>
+                <button onclick="IBEIS.generateReport()" class="bg-[#00f2ff] text-black px-4 py-2 rounded-lg text-xs font-bold tracking-widest uppercase hover:shadow-[0_0_20px_rgba(0,242,255,0.5)] transition-all">GENERATE REPORT</button>
+            </div>
+        </header>
+
+        <!-- Main Analytics Chart -->
+        <div class="glass-card p-8 mb-8">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-white font-bold uppercase tracking-widest text-sm mono">Thermal vs Vibration Correlation</h3>
+                <div class="flex gap-6">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 bg-[#ff007a] rounded-sm"></div>
+                        <span class="text-xs text-dim mono">TEMP_AVG</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 bg-[#bcff00] rounded-sm"></div>
+                        <span class="text-xs text-dim mono">VIB_MAX</span>
+                    </div>
+                </div>
+            </div>
+            <div class="h-96 w-full">
+                <canvas id="main-analytics-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Alert Frequency -->
+            <div class="glass-card p-6">
+                <h3 class="text-white font-bold mb-6 text-sm uppercase tracking-widest mono">Alert Frequency</h3>
+                <div class="h-64">
+                    <canvas id="alert-freq-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Node Distribution -->
+            <div class="glass-card p-6">
+                <h3 class="text-white font-bold mb-6 text-sm uppercase tracking-widest mono">Resource Utilization</h3>
+                <div class="h-64">
+                    <canvas id="resource-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Insight Card -->
+            <div class="glass-card p-6 bg-gradient-to-br from-[#00f2ff]/10 to-transparent">
+                <h3 class="text-[#00f2ff] font-bold mb-4 text-sm uppercase tracking-widest mono">AI Insights</h3>
+                <div class="space-y-4">
+                    <div class="p-3 bg-black/40 border border-white/5 rounded">
+                        <p class="text-xs text-dim mb-1 mono">PREDICTIVE_MAINTENANCE</p>
+                        <p class="text-sm text-white/90">Node_03 shows increasing vibration patterns. Potential bearing failure estimated in 4.2 days.</p>
+                    </div>
+                    <div class="p-3 bg-black/40 border border-white/5 rounded">
+                        <p class="text-xs text-dim mb-1 mono">THERMAL_EFFICIENCY</p>
+                        <p class="text-sm text-white/90">Average temperature decreased by 2.4°C after v4.2.1 deployment.</p>
+                    </div>
+                    <div class="p-3 bg-black/40 border border-white/5 rounded">
+                        <p class="text-xs text-dim mb-1 mono">SAFETY_COMPLIANCE</p>
+                        <p class="text-sm text-white/90">98.5% helmet detection accuracy maintained during peak hours.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            IBEIS.checkAuth();
+
+            // Main Correlation Chart
+            const ctxMain = document.getElementById('main-analytics-chart').getContext('2d');
+            const mainChart = new Chart(ctxMain, {
+                type: 'line',
+                data: {
+                    labels: Array(20).fill(''),
+                    datasets: [{
+                        label: 'Temperature',
+                        data: Array(20).fill(0),
+                        borderColor: '#ff007a',
+                        backgroundColor: '#ff007a20',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Vibration',
+                        data: Array(20).fill(0),
+                        borderColor: '#bcff00',
+                        backgroundColor: '#bcff0020',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9499b0', font: { family: 'JetBrains Mono' } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9499b0', font: { family: 'JetBrains Mono' } } }
+                    }
+                }
+            });
+
+            // Alert Frequency Chart
+            const ctxAlert = document.getElementById('alert-freq-chart').getContext('2d');
+            const alertChart = new Chart(ctxAlert, {
+                type: 'bar',
+                data: {
+                    labels: ['CRITICAL', 'WARNING', 'INFO'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#ff007a60', '#f9731660', '#00f2ff60'],
+                        borderColor: ['#ff007a', '#f97316', '#00f2ff'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9499b0', font: { family: 'JetBrains Mono', size: 10 } } },
+                        y: { display: false }
+                    }
+                }
+            });
+
+            // Resource Chart
+            const ctxResource = document.getElementById('resource-chart').getContext('2d');
+            const resourceChart = new Chart(ctxResource, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ONLINE', 'WARNING', 'OFFLINE'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#bcff0040', '#f9731640', '#ff007a40'],
+                        borderColor: ['#bcff00', '#f97316', '#ff007a'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: 'bottom', labels: { color: '#9499b0', font: { family: 'JetBrains Mono', size: 10 } } } },
+                    cutout: '70%'
+                }
+            });
+
+            window.addEventListener('nodesUpdated', (e) => {
+                const nodes = e.detail;
+                if (!nodes || nodes.length === 0) return;
+                
+                // Update Main Chart
+                const avgTemp = nodes.reduce((acc, n) => acc + (n.temp || 0), 0) / nodes.length;
+                const maxVib = nodes.reduce((max, n) => Math.max(max, (n.vib || 0)), 0);
+
+                mainChart.data.datasets[0].data.push(avgTemp);
+                mainChart.data.datasets[0].data.shift();
+                mainChart.data.datasets[1].data.push(maxVib);
+                mainChart.data.datasets[1].data.shift();
+                mainChart.update('none');
+
+                // Update Resource Chart
+                let online = 0, warning = 0, offline = 0;
+                nodes.forEach(n => {
+                    if (n.status === 'online') online++;
+                    else if (n.status === 'warning') warning++;
+                    else offline++;
+                });
+                resourceChart.data.datasets[0].data = [online, warning, offline];
+                resourceChart.update();
+            });
+
+            window.addEventListener('alertsUpdated', (e) => {
+                const alerts = e.detail;
+                const counts = { 'CRITICAL': 0, 'WARNING': 0, 'INFO': 0 };
+                alerts.forEach(a => {
+                    if (counts[a.type] !== undefined) counts[a.type]++;
+                });
+                alertChart.data.datasets[0].data = [counts['CRITICAL'], counts['WARNING'], counts['INFO']];
+                alertChart.update();
+            });
+        });
+    </script>
+</body>
+</html>

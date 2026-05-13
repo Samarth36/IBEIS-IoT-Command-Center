@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | IBEIS Edge AI Safety</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="bg-deep">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tighter neon-text">IBEIS</h1>
+            <p class="text-[10px] text-dim uppercase tracking-[0.2em] mono">Edge Intelligence</p>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="dashboard.html" class="nav-link active">
+                <i class="ri-dashboard-3-line"></i>
+                <span class="nav-text">Command Center</span>
+            </a>
+            <a href="sensors.html" class="nav-link">
+                <i class="ri-radar-line"></i>
+                <span class="nav-text">Sensor Matrix</span>
+            </a>
+            <a href="alerts.html" class="nav-link">
+                <i class="ri-alert-line"></i>
+                <span class="nav-text">Alert Console</span>
+            </a>
+            <a href="analytics.html" class="nav-link">
+                <i class="ri-bar-chart-grouped-line"></i>
+                <span class="nav-text">Trend Analytics</span>
+            </a>
+            <a href="map.html" class="nav-link">
+                <i class="ri-map-pin-5-line"></i>
+                <span class="nav-text">Site Map</span>
+            </a>
+            <a href="ai-camera.html" class="nav-link">
+                <i class="ri-camera-lens-line"></i>
+                <span class="nav-text">AI Vision</span>
+            </a>
+            <a href="nodes.html" class="nav-link">
+                <i class="ri-cpu-line"></i>
+                <span class="nav-text">Node Manager</span>
+            </a>
+            <div class="mt-auto pt-10">
+                <a href="profile.html" class="nav-link">
+                    <i class="ri-settings-4-line"></i>
+                    <span class="nav-text">Profile & Settings</span>
+                </a>
+                <a href="#" onclick="IBEIS.logout()" class="nav-link text-red-500/70">
+                    <i class="ri-logout-box-line"></i>
+                    <span class="nav-text">Terminate Session</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white tracking-tight">Command Center</h2>
+                <p class="text-dim text-sm">SPIT Bhavan, Mumbai | System Integrity Dashboard</p>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden md:block">
+                    <p id="system-clock" class="text-xl font-bold mono neon-text">12:00:00</p>
+                    <p class="text-[10px] text-dim uppercase tracking-widest">Global Sync Time</p>
+                </div>
+                <div class="h-10 w-px bg-white/10"></div>
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full border border-[#00f2ff]/30 flex items-center justify-center bg-[#00f2ff]/5">
+                        <i class="ri-user-settings-line text-[#00f2ff]"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-lg bg-[#00f2ff]/10 flex items-center justify-center">
+                        <i class="ri-base-station-line text-[#00f2ff] text-xl"></i>
+                    </div>
+                    <span class="text-[10px] mono text-green-500 bg-green-500/10 px-2 py-0.5 rounded">ACTIVE</span>
+                </div>
+                <h3 id="stat-nodes-count" class="text-2xl font-bold text-white">08 / 10</h3>
+                <p class="text-dim text-xs uppercase tracking-widest">Connected Nodes</p>
+                <div class="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div id="stat-nodes-progress" class="h-full bg-[#00f2ff] w-[80%] shadow-[0_0_10px_rgba(0,242,255,0.5)]"></div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                        <i class="ri-error-warning-line text-orange-500 text-xl"></i>
+                    </div>
+                </div>
+                <h3 id="stat-alerts-count" class="text-2xl font-bold text-white">03</h3>
+                <p class="text-dim text-xs uppercase tracking-widest">Active Alerts</p>
+                <div class="mt-4 flex gap-1" id="stat-alerts-dots">
+                    <div class="h-1 flex-1 bg-red-500"></div>
+                    <div class="h-1 flex-1 bg-orange-500"></div>
+                    <div class="h-1 flex-1 bg-orange-500"></div>
+                    <div class="h-1 flex-1 bg-white/5"></div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-lg bg-[#bcff00]/10 flex items-center justify-center">
+                        <i class="ri-shield-check-line text-[#bcff00] text-xl"></i>
+                    </div>
+                </div>
+                <h3 id="stat-health" class="text-2xl font-bold text-white">99.2%</h3>
+                <p class="text-dim text-xs uppercase tracking-widest">System Health</p>
+                <div class="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div id="stat-health-progress" class="h-full bg-[#bcff00] w-[99%]"></div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 rounded-lg bg-[#ff007a]/10 flex items-center justify-center">
+                        <i class="ri-temp-hot-line text-[#ff007a] text-xl"></i>
+                    </div>
+                </div>
+                <h3 id="stat-avg-temp" class="text-2xl font-bold text-white">42.5°C</h3>
+                <p class="text-dim text-xs uppercase tracking-widest">Avg Core Temp</p>
+                <div class="mt-4 h-12">
+                    <canvas id="temp-mini-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Live Feed / Node Status -->
+            <div class="lg:col-span-2 glass-card p-0 flex flex-col">
+                <div class="p-6 border-b border-white/5 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-white">Active Sensor Matrix</h3>
+                    <div class="flex gap-2">
+                        <button onclick="location.reload()" class="px-3 py-1 text-[10px] mono border border-white/10 rounded hover:bg-white/5">REFRESH</button>
+                        <button class="px-3 py-1 text-[10px] mono border border-[#00f2ff]/30 text-[#00f2ff] rounded bg-[#00f2ff]/5">LIVE</button>
+                    </div>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] text-dim uppercase tracking-widest mono border-b border-white/5">
+                                <th class="pb-4">Node ID</th>
+                                <th class="pb-4">Status</th>
+                                <th class="pb-4">Temp / Hum</th>
+                                <th class="pb-4">Gas / Vib</th>
+                                <th class="pb-4">Hazard State</th>
+                                <th class="pb-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="node-table-body" class="text-sm">
+                            <!-- Data populated by hardware sync -->
+                        </tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-semibold text-white mb-6">Recent Alerts</h3>
+                <div class="space-y-4" id="alert-list">
+                    <div class="p-4 bg-red-500/10 border-l-2 border-red-500 rounded-r-lg">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-[10px] font-bold text-red-500 mono">CRITICAL</span>
+                            <span class="text-[10px] text-dim mono">12:43:01</span>
+                        </div>
+                        <p class="text-xs text-white">High temperature detected in Sector G4</p>
+                    </div>
+                    <div class="p-4 bg-orange-500/10 border-l-2 border-orange-500 rounded-r-lg">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-[10px] font-bold text-orange-500 mono">WARNING</span>
+                            <span class="text-[10px] text-dim mono">12:41:22</span>
+                        </div>
+                        <p class="text-xs text-white">Network latency spike on Gateway Alpha</p>
+                    </div>
+                    <div class="p-4 bg-blue-500/10 border-l-2 border-blue-500 rounded-r-lg">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-[10px] font-bold text-blue-500 mono">INFO</span>
+                            <span class="text-[10px] text-dim mono">12:35:44</span>
+                        </div>
+                        <p class="text-xs text-white">System update completed successfully</p>
+                    </div>
+                </div>
+                <button onclick="location.href='alerts.html'" class="w-full mt-6 py-2 text-[10px] uppercase tracking-widest text-dim border border-white/5 rounded hover:bg-white/5 transition-all">View All Alerts</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            IBEIS.checkAuth();
+            
+            // Initialize mini chart dynamically
+            const tempHistory = Array(15).fill(0);
+            const miniChart = IBEIS.createMiniChart('temp-mini-chart', '#ff007a', tempHistory);
+            let firstData = true;
+
+            // Listen for node updates from Firebase
+            window.addEventListener('nodesUpdated', (e) => {
+                const nodes = e.detail;
+                const tbody = document.getElementById('node-table-body');
+                if (!tbody) return;
+
+                // Update Stats
+                const nodesCount = nodes.length;
+                document.getElementById('stat-nodes-count').textContent = nodesCount.toString().padStart(2, '0');
+                document.getElementById('stat-nodes-progress').style.width = `${Math.min(nodesCount * 10, 100)}%`;
+                
+                const avgTemp = nodes.reduce((acc, n) => acc + (n.temp || 0), 0) / (nodesCount || 1);
+                document.getElementById('stat-avg-temp').textContent = `${avgTemp.toFixed(1)}°C`;
+                
+                // Update mini chart dynamically
+                if (firstData && avgTemp > 0) {
+                    tempHistory.fill(avgTemp);
+                    firstData = false;
+                } else if (!firstData && avgTemp > 0) {
+                    tempHistory.push(avgTemp);
+                    tempHistory.shift();
+                }
+                miniChart.data.datasets[0].data = tempHistory;
+                miniChart.update('none');
+
+                tbody.innerHTML = nodes.map(node => `
+                    <tr class="border-b border-white/5">
+                        <td class="py-4 font-bold ${node.hazard === 'DANGER' ? 'text-red-400' : (node.status === 'warning' ? 'text-orange-400' : 'text-white')}">${node.id}</td>
+                        <td class="py-4">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 ${node.status === 'online' ? 'bg-green-500 animate-pulse' : node.status === 'warning' ? 'bg-orange-500' : 'bg-gray-500'} rounded-full"></span>
+                                ${(node.status || 'offline').toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="py-4 mono">${node.temp?.toFixed(1) || '--'}°C / ${node.hum?.toFixed(0) || '--'}%</td>
+                        <td class="py-4 mono">${node.gas?.toFixed(2) || '--'}ppm / ${node.vib?.toFixed(1) || '--'}mm</td>
+                        <td class="py-4 mono ${node.hazard === 'SAFE' ? 'text-green-400' : (node.hazard === 'DANGER' ? 'text-red-400' : 'text-orange-400')}">${node.hazard || 'UNKNOWN'}</td>
+                        <td class="py-4">
+                            <button onclick="IBEIS.viewNode('${node.id}')" class="text-[#00f2ff] hover:underline text-xs">VIEW</button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+
+            // Listen for alerts
+            window.addEventListener('alertsUpdated', (e) => {
+                const alerts = e.detail;
+                const alertList = document.getElementById('alert-list');
+                if (!alertList) return;
+
+                // Update Stats
+                const activeAlerts = alerts.filter(a => a.status !== 'RESOLVED').length;
+                document.getElementById('stat-alerts-count').textContent = activeAlerts.toString().padStart(2, '0');
+                
+                const health = Math.max(100 - (activeAlerts * 5), 0);
+                document.getElementById('stat-health').textContent = `${health}%`;
+                document.getElementById('stat-health-progress').style.width = `${health}%`;
+
+                // Update Dots
+                const dotsContainer = document.getElementById('stat-alerts-dots');
+                dotsContainer.innerHTML = Array(4).fill(0).map((_, i) => `
+                    <div class="h-1 flex-1 ${i < activeAlerts ? (alerts[i]?.type === 'CRITICAL' ? 'bg-red-500' : 'bg-orange-500') : 'bg-white/5'}"></div>
+                `).join('');
+
+                alertList.innerHTML = alerts.slice(0, 3).map(alert => `
+                    <div class="p-4 ${alert.type === 'CRITICAL' ? 'bg-red-500/10 border-red-500' : alert.type === 'WARNING' ? 'bg-orange-500/10 border-orange-500' : 'bg-blue-500/10 border-blue-500'} border-l-2 rounded-r-lg">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-[10px] font-bold ${alert.type === 'CRITICAL' ? 'text-red-500' : alert.type === 'WARNING' ? 'text-orange-500' : 'text-blue-500'} mono">${alert.type}</span>
+                            <span class="text-[10px] text-dim mono">${alert.time}</span>
+                        </div>
+                        <p class="text-xs text-white">${alert.msg}</p>
+                        <p class="text-[8px] text-dim mono mt-1">SECTOR: ${alert.sector || 'N/A'}</p>
+                    </div>
+                `).join('');
+            });
+        });
+    </script>
+</body>
+</html>

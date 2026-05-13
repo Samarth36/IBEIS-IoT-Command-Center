@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensors | IBEIS Edge AI Safety</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="bg-deep">
+    <!-- Sidebar (Same as Dashboard) -->
+    <aside class="sidebar">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tighter neon-text">IBEIS</h1>
+            <p class="text-[10px] text-dim uppercase tracking-[0.2em] mono">Edge Intelligence</p>
+        </div>
+        <nav class="mt-6">
+            <a href="dashboard.html" class="nav-link">
+                <i class="ri-dashboard-3-line"></i>
+                <span class="nav-text">Command Center</span>
+            </a>
+            <a href="sensors.html" class="nav-link active">
+                <i class="ri-radar-line"></i>
+                <span class="nav-text">Sensor Matrix</span>
+            </a>
+            <a href="alerts.html" class="nav-link">
+                <i class="ri-alert-line"></i>
+                <span class="nav-text">Alert Console</span>
+            </a>
+            <a href="analytics.html" class="nav-link">
+                <i class="ri-bar-chart-grouped-line"></i>
+                <span class="nav-text">Trend Analytics</span>
+            </a>
+            <a href="map.html" class="nav-link">
+                <i class="ri-map-pin-5-line"></i>
+                <span class="nav-text">Site Map</span>
+            </a>
+            <a href="ai-camera.html" class="nav-link">
+                <i class="ri-camera-lens-line"></i>
+                <span class="nav-text">AI Vision</span>
+            </a>
+            <a href="nodes.html" class="nav-link">
+                <i class="ri-cpu-line"></i>
+                <span class="nav-text">Node Manager</span>
+            </a>
+            <div class="mt-auto pt-10">
+                <a href="profile.html" class="nav-link">
+                    <i class="ri-settings-4-line"></i>
+                    <span class="nav-text">Profile & Settings</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white tracking-tight">Sensor Matrix</h2>
+                <p class="text-dim text-sm">SPIT Bhavan, Mumbai | Active Node Telemetry</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <select id="node-selector" class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-xs text-white mono focus:outline-none focus:border-[#00f2ff]">
+                    <option value="NODE_01">NODE_01 (Sector G4)</option>
+                </select>
+                <div class="text-right">
+                    <p id="system-clock" class="text-xl font-bold mono neon-text">00:00:00</p>
+                    <span class="text-[10px] text-green-500 mono">STREAMING LIVE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sensor Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- DHT11 - Temperature -->
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-[#ff007a]/10 flex items-center justify-center border border-[#ff007a]/20">
+                            <i class="ri-temp-hot-line text-[#ff007a] text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold">DHT11 / Temperature</h3>
+                            <p class="text-dim text-xs mono">MODULE_REF: T-042</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="temp-val" class="text-4xl font-bold text-white mono">--</span>
+                        <span class="text-dim text-xl">°C</span>
+                    </div>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="temp-chart"></canvas>
+                </div>
+                <div class="mt-6 flex justify-between items-center pt-6 border-t border-white/5">
+                    <div class="flex gap-4">
+                        <div>
+                            <p class="text-[10px] text-dim uppercase mono">Avg (24h)</p>
+                            <p class="text-white font-bold mono">38.4°C</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-dim uppercase mono">Peak</p>
+                            <p class="text-[#ff007a] font-bold mono">48.2°C</p>
+                        </div>
+                    </div>
+                    <button onclick="exportTelemetry()" class="px-4 py-2 text-xs border border-white/10 rounded-lg hover:bg-white/5 transition-all">Export Logs</button>
+                </div>
+            </div>
+
+            <!-- DHT11 - Humidity -->
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-[#00f2ff]/10 flex items-center justify-center border border-[#00f2ff]/20">
+                            <i class="ri-drop-line text-[#00f2ff] text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold">DHT11 / Humidity</h3>
+                            <p class="text-dim text-xs mono">MODULE_REF: H-088</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="hum-val" class="text-4xl font-bold text-white mono">--</span>
+                        <span class="text-dim text-xl">%</span>
+                    </div>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="hum-chart"></canvas>
+                </div>
+                <div class="mt-6 flex justify-between items-center pt-6 border-t border-white/5">
+                    <div class="flex gap-4">
+                        <div>
+                            <p class="text-[10px] text-dim uppercase mono">Avg (24h)</p>
+                            <p class="text-white font-bold mono">42.1%</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-dim uppercase mono">Peak</p>
+                            <p class="text-[#00f2ff] font-bold mono">52.4%</p>
+                        </div>
+                    </div>
+                    <button onclick="exportTelemetry()" class="px-4 py-2 text-xs border border-white/10 rounded-lg hover:bg-white/5 transition-all">Export Logs</button>
+                </div>
+            </div>
+
+            <!-- MQ135 - Gas Sensor -->
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
+                            <i class="ri-cloud-windy-line text-orange-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold">MQ135 / Air Quality</h3>
+                            <p class="text-dim text-xs mono">MODULE_REF: G-912</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="gas-val" class="text-4xl font-bold text-white mono">--</span>
+                        <span class="text-dim text-xl">ppm</span>
+                    </div>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="gas-chart"></canvas>
+                </div>
+                <div class="mt-6 flex justify-between items-center pt-6 border-t border-white/5">
+                    <div class="flex gap-4 text-green-500">
+                        <i class="ri-checkbox-circle-line"></i>
+                        <span class="text-xs uppercase font-bold tracking-widest">Normal Parameters</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SW-420 - Vibration -->
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-[#bcff00]/10 flex items-center justify-center border border-[#bcff00]/20">
+                            <i class="ri-pulse-line text-[#bcff00] text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-white font-bold">SW-420 / Vibration</h3>
+                            <p class="text-dim text-xs mono">MODULE_REF: V-105</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="vib-val" class="text-4xl font-bold text-white mono">--</span>
+                        <span class="text-dim text-xl">mm/s</span>
+                    </div>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="vib-chart"></canvas>
+                </div>
+                <div class="mt-6 flex justify-between items-center pt-6 border-t border-white/5">
+                    <div class="flex gap-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span class="text-[10px] text-dim uppercase mono">Stability: High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            IBEIS.checkAuth();
+
+            // Setup Charts
+            const charts = {
+                temp: createLiveChart('temp-chart', '#ff007a'),
+                hum: createLiveChart('hum-chart', '#00f2ff'),
+                gas: createLiveChart('gas-chart', '#f97316'),
+                vib: createLiveChart('vib-chart', '#bcff00')
+            };
+
+            function createLiveChart(id, color) {
+                const ctx = document.getElementById(id).getContext('2d');
+                return new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array(20).fill(''),
+                        datasets: [{
+                            data: Array(20).fill(0),
+                            borderColor: color,
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            backgroundColor: color + '10',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { display: false },
+                            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9499b0', font: { family: 'JetBrains Mono', size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const nodeSelector = document.getElementById('node-selector');
+            let selectedNodeId = 'NODE_01';
+
+            nodeSelector.addEventListener('change', (e) => {
+                selectedNodeId = e.target.value;
+                console.log('Now monitoring:', selectedNodeId);
+            });
+
+            // Listen for node updates from Firebase
+            window.addEventListener('nodesUpdated', (e) => {
+                const nodes = e.detail;
+                if (nodes.length === 0) return;
+                
+                // Update selector options if needed
+                const currentOptions = Array.from(nodeSelector.options).map(o => o.value);
+                nodes.forEach(n => {
+                    if (!currentOptions.includes(n.id)) {
+                        const opt = document.createElement('option');
+                        opt.value = n.id;
+                        opt.textContent = `${n.id} (${n.model})`;
+                        nodeSelector.appendChild(opt);
+                    }
+                });
+
+                const node = nodes.find(n => n.id === selectedNodeId) || nodes[0];
+                if (node) {
+                    updateChart(charts.temp, node.temp || 0, 'temp-val', 1);
+                    updateChart(charts.hum, node.hum || 0, 'hum-val', 1);
+                    updateChart(charts.gas, node.gas || 0, 'gas-val', 3);
+                    updateChart(charts.vib, node.vib || 0, 'vib-val', 2);
+                }
+            });
+
+            function updateChart(chart, val, elId, fixed) {
+                const el = document.getElementById(elId);
+                if (el) el.textContent = val.toFixed(fixed);
+                chart.data.datasets[0].data.push(val);
+                chart.data.datasets[0].data.shift();
+                chart.update('none');
+            }
+
+            // Global access for buttons
+            window.exportTelemetry = () => IBEIS.generateReport();
+        });
+    </script>
+</body>
+</html>
